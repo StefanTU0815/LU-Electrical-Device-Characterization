@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Impedance Measurement: 2N3019 B-C Configuration</title>
+<meta charset="UTF-8">
+
+<script type="text/x-mathjax-config">
+MathJax.Hub.Config({
+  extensions: ["tex2jax.js"],
+  jax: ["input/TeX", "output/HTML-CSS"],
+  tex2jax: {inlineMath: [["$", "$"], ["\(", "\)"]]}
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+<style>
+body {
+    font-family: Times New Roman, Times, serif;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: justify;
+    margin: 60px auto;
+    max-width: 1000px;
+    color: #000;
+    background: #fff;
+}
+h1 { font-size: 1.6em; margin-bottom: 4px; }
+h2 { font-size: 1.25em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+h4 { font-size: 1em; margin-top: 1.4em; margin-bottom: 0.3em; }
+.meta { color: #555; font-size: 0.9em; margin-bottom: 2em; }
+a { color: #1a4a8a; }
+
+.instrument-block {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+.instrument-card {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 12px 16px;
+    flex: 1;
+    min-width: 240px;
+    background: #fafafa;
+}
+.instrument-card strong { display: block; margin-bottom: 4px; }
+
+.plot-box {
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 8px;
+}
+.plot-box .plotly-graph-div { width: 100% !important; }
+
+details {
+    margin: 12px 0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fafafa;
+}
+details summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    user-select: none;
+}
+details[open] summary { border-bottom: 1px solid #ddd; }
+pre.code {
+    margin: 0;
+    padding: 12px 16px;
+    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre;
+    background: #f8f8f8;
+}
+.csv-area {
+    display: block;
+    width: calc(100% - 32px);
+    margin: 8px 16px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    height: 160px;
+    resize: vertical;
+    border: 1px solid #ccc;
+    background: #fff;
+    padding: 6px;
+}
+.eq-center {
+    text-align: center;
+    margin: 12px 0;
+}
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    margin-bottom: 25px;
+}
+.menu button {
+    font-size: 18px;
+    padding: 15px 20px;
+    cursor: pointer;
+    background-color: #f0f0f0;
+    border: 2px solid #ccc;
+    border-radius: 6px;
+    text-align: left;
+    transition: all 0.2s ease;
+}
+.menu button:hover {
+    background-color: #007bff;
+    color: white;
+    border-color: #0056b3;
+}
+.note { color: #555; font-style: italic; }
+
+.result-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: bold;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+.badge-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.badge-inconclusive { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+
+figure {
+    margin: 20px auto;
+    text-align: center;
+}
+figcaption {
+    font-size: 0.88em;
+    color: #444;
+    margin-top: 6px;
+    font-style: italic;
+}
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0;
+}
+th, td {
+    border: 1px solid #ccc;
+    padding: 7px 9px;
+    vertical-align: top;
+}
+th { background: #f0f0f0; font-family: Arial, sans-serif; font-size: 14px; text-align: left; }
+</style>
+</head>
+
+<body>
+
+<h1>Electrical Device Characterization: Impedance Measurement</h1>
+
+<!-- ================================================================ -->
+<h2>Introduction</h2>
+
+<p>
+In this experiment, a impedanz measuremat was ralized by applying a sinusoidal voltage signal to a curcuit what consists basically of two resistors.
+The resistor $R_{ref}$ is used as a reference to determine the current flowing through the device under test, while the second resistor $R_{dev}$ 
+is de measured device. By measuring the voltage across both resistors and analyzing their amplitude and phase relationship, the impedance $Z$ and phase angle 
+$\varphi$ can be extracted as a function of frequency.
+</p>
+
+<p>
+....
+</p>
+
+<!-- ================================================================ -->
+<h2>1. Instruments and Measurement Parameters</h2>
+
+
+<h4>Function Generator</h4>
+<p>
+  The
+  <a href="https://lampz.tugraz.at/~hadley/semi/ch9/instruments/Keithley3390/keithley3390.php" target="_blank">
+    Keithley 3390 Function Generator
+  </a>
+  was used to generate the sinusoidal signal as source for the measurement. 
+  The device was controlled via a USB connection using the PyVISA library in Python. 
+</p>
+
+<h4>Oscilloscope</h4>
+<p>
+  The
+<a href="https://lampz.tugraz.at/~hadley/semi/ch9/instruments/RTC1002/Rhode_Schwarz_RTC1002.php" target="_blank">
+    Rohde &amp; Schwarz Oscilloscope
+  </a>
+  was used to record the voltage signals during the frequency sweep.
+  The device was also controlled via a TCP/IP connection using the PyVISA library in Python.
+</p>
+
+<h4>Voltage Amplifier</h4>
+<p>
+  The
+  <a href="https://www.femto.de/spannungsverstaerkung/dc-bis-100-khz-variable-verstaerkung-dlpva/" target="_blank">
+    Voltage Amplifier
+  </a>
+  was used to convert the very low measured voltage into a higher better measurable voltage signal.
+  There are 4 different gain settings available.
+</p>
+
+<h4>Resistors</h4>
+<p>
+  The resistors used in the measurement circuit are listed in the table below.
+  They were used either as reference resistors $R_{ref}$  or as measured devices $R_{dev}$.
+</p>
+
+<table>
+  <tr>
+    <th>Resistance</th>
+    <th>Tolerance</th>
+    <th>Used as</th>
+  </tr>
+  <tr>
+    <td>56 k&Omega;</td>
+    <td>$\pm$ 5%</td>
+    <td>Reference, $R_{ref}$</td>
+  </tr>
+  <tr>
+    <td>470 &Omega;</td>
+    <td>$\pm$ 5%</td>
+    <td>Reference, $R_{ref}$</td>
+  </tr>
+    <tr>
+    <td>5.6 &Omega;</td>
+    <td>$\pm$ 5%</td>
+    <td>Device, $R_{dev}$</td>
+  </tr>
+    </tr>
+    <tr>
+    <td>1.0 &Omega;</td>
+    <td>$\pm$ 5%</td>
+    <td>Device, $R_{dev}$</td>
+  </tr>
+</table>
+
+
+<!-- ================================================================ -->
+<h2>2. Theoretical Background</h2>
+
+<!-- ================================================================ -->
+<h2>3. Measurement Results</h2>
+<h4>1. Measurement</h4>
+
+<!-- show CSV data -->
+<details>
+  <summary>&#128190; CSV Data &mdash; impedance_sweep_1.csv</summary>
+  <textarea class="csv-area" id="csv-output-1" readonly>Loading…</textarea>
+</details>
+
+<!-- show Python script -->
+<details>
+  <summary>&#128196; Measurement Script &mdash; Impedance_sweep_1.py</summary>
+  <pre class="code"><code id="python-script-output-1">Loading…</code></pre>
+</details>
+
+<script>
+fetch("impedance_sweep_1.csv")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("csv-output-1").value = text;
+  })
+  .catch(error => {
+    document.getElementById("csv-output-1").value =
+      "CSV file could not be loaded.";
+  });
+
+fetch("Impedance_sweep_1.py")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("python-script-output-1").textContent = text;
+  })
+  .catch(error => {
+    document.getElementById("python-script-output-1").textContent =
+      "Python script could not be loaded.";
+  });
+</script>
+
+
+<h4>2. Measurement</h4>
+
+<!-- show CSV data -->
+<details>
+  <summary>&#128190; CSV Data &mdash; impedance_sweep_2.csv</summary>
+  <textarea class="csv-area" id="csv-output-2" readonly>Loading…</textarea>
+</details>
+
+<!-- show Python script -->
+<details>
+  <summary>&#128196; Measurement Script &mdash; Impedance_sweep_2.py</summary>
+  <pre class="code"><code id="python-script-output-2">Loading…</code></pre>
+</details>
+
+<script>
+fetch("impedance_sweep_2.csv")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("csv-output-2").value = text;
+  })
+  .catch(error => {
+    document.getElementById("csv-output-2").value =
+      "CSV file could not be loaded.";
+  });
+
+fetch("Impedance_sweep_2.py")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("python-script-output-2").textContent = text;
+  })
+  .catch(error => {
+    document.getElementById("python-script-output-2").textContent =
+      "Python script could not be loaded.";
+  });
+</script>
+
+
+<h4>3. Measurement</h4>
+
+<!-- show CSV data -->
+<details>
+  <summary>&#128190; CSV Data &mdash; impedance_sweep_3.csv</summary>
+  <textarea class="csv-area" id="csv-output-3" readonly>Loading…</textarea>
+</details>
+
+<!-- show Python script -->
+<details>
+  <summary>&#128196; Measurement Script &mdash; Impedance_sweep_3.py</summary>
+  <pre class="code"><code id="python-script-output-3">Loading…</code></pre>
+</details>
+
+<script>
+fetch("impedance_sweep_3.csv")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("csv-output-3").value = text;
+  })
+  .catch(error => {
+    document.getElementById("csv-output-3").value =
+      "CSV file could not be loaded.";
+  });
+
+fetch("Impedance_sweep_3.py")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("python-script-output-3").textContent = text;
+  })
+  .catch(error => {
+    document.getElementById("python-script-output-3").textContent =
+      "Python script could not be loaded.";
+  });
+</script>
+<h4>4. Measurement</h4>
+
+<!-- show CSV data -->
+<details>
+  <summary>&#128190; CSV Data &mdash; impedance_sweep_4.csv</summary>
+  <textarea class="csv-area" id="csv-output-4" readonly>Loading…</textarea>
+</details>
+
+<!-- show Python script -->
+<details>
+  <summary>&#128196; Measurement Script &mdash; Impedance_sweep_4.py</summary>
+  <pre class="code"><code id="python-script-output-4">Loading…</code></pre>
+</details>
+
+<script>
+fetch("impedance_sweep_4.csv")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("csv-output-4").value = text;
+  })
+  .catch(error => {
+    document.getElementById("csv-output-4").value =
+      "CSV file could not be loaded.";
+  });
+
+fetch("Impedance_sweep_4.py")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("python-script-output-4").textContent = text;
+  })
+  .catch(error => {
+    document.getElementById("python-script-output-4").textContent =
+      "Python script could not be loaded.";
+  });
+</script>
+
+
+<h4>5. Measurement</h4>
+
+<!-- show CSV data -->
+<details>
+  <summary>&#128190; CSV Data &mdash; impedance_sweep_5.csv</summary>
+  <textarea class="csv-area" id="csv-output-5" readonly>Loading…</textarea>
+</details>
+
+<!-- show Python script -->
+<details>
+  <summary>&#128196; Measurement Script &mdash; Impedance_sweep_5.py</summary>
+  <pre class="code"><code id="python-script-output-5">Loading…</code></pre>
+</details>
+
+<script>
+fetch("impedance_sweep_5.csv")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("csv-output-5").value = text;
+  })
+  .catch(error => {
+    document.getElementById("csv-output-5").value =
+      "CSV file could not be loaded.";
+  });
+
+fetch("Impedance_sweep_5.py")
+  .then(response => response.text())
+  .then(text => {
+    document.getElementById("python-script-output-5").textContent = text;
+  })
+  .catch(error => {
+    document.getElementById("python-script-output-5").textContent =
+      "Python script could not be loaded.";
+  });
+</script>
+
+
+
+</body>
+</html>
