@@ -248,7 +248,7 @@ $\varphi$ can be extracted as a function of frequency.
 
 <!-- ================================================================ -->
 <h2>2. Theoretical Background</h2>
-
+...formulas for calculations and for correction of the measurement results...
 <!-- ================================================================ -->
 <h2>3. Measurement Results</h2>
 
@@ -271,7 +271,7 @@ const measurementConfig = {
     applyCorrection: false,
     resistors: [
       { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
-      { label: "R<sub>dev</sub>", value: "1.0 &Omega;" }
+      { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
     ]
   },
   3: {
@@ -280,7 +280,7 @@ const measurementConfig = {
     showFit: true,
     applyCorrection: true,
     resistors: [
-      { label: "R<sub>ref</sub>", value: "470 &Omega;" },
+      { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
       { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
     ]
   },
@@ -291,7 +291,7 @@ const measurementConfig = {
     applyCorrection: true,
     resistors: [
       { label: "R<sub>ref</sub>", value: "470 &Omega;" },
-      { label: "R<sub>dev</sub>", value: "1.0 &Omega;" }
+      { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
     ]
   },
   5: {
@@ -300,8 +300,8 @@ const measurementConfig = {
     showFit: true,
     applyCorrection: true,
     resistors: [
-      { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
-      { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
+      { label: "R<sub>ref</sub>", value: "470 &Omega;" },
+      { label: "R<sub>dev</sub>", value: "1.0 &Omega;" }
     ]
   }
 };
@@ -543,6 +543,8 @@ function loadMeasurement(number) {
 
 
 <h4>5. Measurement</h4>
+Because the result is satisfying, we also want to measure the impedance of a 1.0 &Omega; 
+resistor
 
 <div id="resistor-table-5"></div>
 
@@ -569,6 +571,9 @@ loadMeasurement(4);
 loadMeasurement(5);
 </script>
 
+<!-- ================================================================ -->
+<h2>4. Discussion</h2>
+Think about, what the next group can do, to further improve the measurement results.
 
 </body>
 </html>
