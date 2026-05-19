@@ -13,6 +13,7 @@ MathJax.Hub.Config({
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-MML-AM_CHTML"></script>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script src="impedance_processing.js"></script>
 
 <style>
 body {
@@ -257,6 +258,7 @@ const measurementConfig = {
     csv: "impedance_sweep_1.csv",
     py: "Impedance_sweep_1.py",
     showFit: false,
+    applyCorrection: false,
     resistors: [
       { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
       { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
@@ -266,6 +268,7 @@ const measurementConfig = {
     csv: "impedance_sweep_2.csv",
     py: "Impedance_sweep_2.py",
     showFit: true,
+    applyCorrection: false,
     resistors: [
       { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
       { label: "R<sub>dev</sub>", value: "1.0 &Omega;" }
@@ -273,8 +276,9 @@ const measurementConfig = {
   },
   3: {
     csv: "impedance_sweep_3.csv",
-    py: "Impedance_sweep_3.py",
+    py: "impedance_sweep_3.py",
     showFit: true,
+    applyCorrection: true,
     resistors: [
       { label: "R<sub>ref</sub>", value: "470 &Omega;" },
       { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
@@ -284,6 +288,7 @@ const measurementConfig = {
     csv: "impedance_sweep_4.csv",
     py: "Impedance_sweep_4.py",
     showFit: true,
+    applyCorrection: true,
     resistors: [
       { label: "R<sub>ref</sub>", value: "470 &Omega;" },
       { label: "R<sub>dev</sub>", value: "1.0 &Omega;" }
@@ -293,6 +298,7 @@ const measurementConfig = {
     csv: "impedance_sweep_5.csv",
     py: "Impedance_sweep_5.py",
     showFit: true,
+    applyCorrection: true,
     resistors: [
       { label: "R<sub>ref</sub>", value: "56 k&Omega;" },
       { label: "R<sub>dev</sub>", value: "5.6 &Omega;" }
@@ -309,167 +315,49 @@ function createResistorTable(number) {
   `).join("");
 
   return `
-    <table>
+    <table class="resistor-table">
       ${rows}
     </table>
   `;
 }
 
-function parseCSV(text) {
-  const lines = text.trim().split(/\r?\n/);
-  const f = [];
-  const Z = [];
-  const phi = [];
-
-  for (let i = 1; i < lines.length; i++) {
-    const parts = lines[i].split(";");
-
-    if (parts.length < 3) continue;
-
-    const freqValue = parseFloat(parts[0].replace(",", "."));
-    const zValue = parseFloat(parts[1].replace(",", "."));
-    const phiValue = parseFloat(parts[2].replace(",", "."));
-
-    if (!isNaN(freqValue) && !isNaN(zValue) && !isNaN(phiValue)) {
-      f.push(freqValue);
-      Z.push(zValue);
-      phi.push(phiValue);
-    }
-  }
-
-  return { f, Z, phi };
-}
-
-function quadraticFit(x, y) {
-  let Sx0 = x.length;
-  let Sx1 = 0, Sx2 = 0, Sx3 = 0, Sx4 = 0;
-  let Sy = 0, Sxy = 0, Sx2y = 0;
-
-  for (let i = 0; i < x.length; i++) {
-    const xi = x[i];
-    const yi = y[i];
-
-    Sx1 += xi;
-    Sx2 += xi * xi;
-    Sx3 += xi * xi * xi;
-    Sx4 += xi * xi * xi * xi;
-
-    Sy += yi;
-    Sxy += xi * yi;
-    Sx2y += xi * xi * yi;
-  }
-
-  const A = [
-    [Sx4, Sx3, Sx2],
-    [Sx3, Sx2, Sx1],
-    [Sx2, Sx1, Sx0]
-  ];
-
-  const B = [Sx2y, Sxy, Sy];
-
-  for (let i = 0; i < 3; i++) {
-    let maxRow = i;
-
-    for (let k = i + 1; k < 3; k++) {
-      if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) {
-        maxRow = k;
-      }
-    }
-
-    [A[i], A[maxRow]] = [A[maxRow], A[i]];
-    [B[i], B[maxRow]] = [B[maxRow], B[i]];
-
-    const pivot = A[i][i];
-
-    if (Math.abs(pivot) < 1e-20) {
-      return { a: 0, b: 0, c: 0 };
-    }
-
-    for (let j = i; j < 3; j++) {
-      A[i][j] /= pivot;
-    }
-
-    B[i] /= pivot;
-
-    for (let k = 0; k < 3; k++) {
-      if (k !== i) {
-        const factor = A[k][i];
-
-        for (let j = i; j < 3; j++) {
-          A[k][j] -= factor * A[i][j];
-        }
-
-        B[k] -= factor * B[i];
-      }
-    }
-  }
-
-  return {
-    a: B[0],
-    b: B[1],
-    c: B[2]
-  };
-}
-
-function createFitAxis(x, numberOfPoints = 300) {
-  const xmin = Math.min(...x);
-  const xmax = Math.max(...x);
-  const axis = [];
-
-  for (let i = 0; i < numberOfPoints; i++) {
-    axis.push(xmin + (xmax - xmin) * i / (numberOfPoints - 1));
-  }
-
-  return axis;
-}
-
-function evaluateQuadratic(coeff, xAxis) {
-  return xAxis.map(x => coeff.a * x * x + coeff.b * x + coeff.c);
-}
-
 function plotMeasurement(number, csvText) {
   const config = measurementConfig[number];
-  const data = parseCSV(csvText);
+
+  const processed = processImpedanceData(
+    csvText,
+    config.showFit,
+    config.applyCorrection
+  );
 
   const traces = [];
 
-  const traceZ = {
-    x: data.f,
-    y: data.Z,
-    name: "Z",
-    type: "scatter",
-    mode: "lines+markers",
-    yaxis: "y1",
-    line: { color: "red" },
-    marker: { color: "red" }
-  };
+    traces.push({
+      x: processed.f,
+      y: processed.Z,
+      name: "Z",
+      type: "scatter",
+      mode: "lines+markers",
+      yaxis: "y1",
+      line: { color: "red" },
+      marker: { color: "red" }
+    });
 
-  const tracePhi = {
-    x: data.f,
-    y: data.phi,
+  traces.push({
+    x: processed.f,
+    y: processed.phi,
     name: "phase",
     type: "scatter",
     mode: "lines+markers",
     yaxis: "y2",
     line: { color: "blue" },
     marker: { color: "blue" }
-  };
-
-  traces.push(traceZ);
-  traces.push(tracePhi);
+  });
 
   if (config.showFit === true) {
-    const freqaxis = createFitAxis(data.f, 300);
-
-    const zCoeff = quadraticFit(data.f, data.Z);
-    const phiCoeff = quadraticFit(data.f, data.phi);
-
-    const Z_fit = evaluateQuadratic(zCoeff, freqaxis);
-    const phi_fit = evaluateQuadratic(phiCoeff, freqaxis);
-
-    const traceZFit = {
-      x: freqaxis,
-      y: Z_fit,
+    traces.push({
+      x: processed.freqaxis,
+      y: config.applyCorrection ? processed.Z_fit_corrected : processed.Z_fit,
       name: "Z fit",
       type: "scatter",
       mode: "lines",
@@ -478,11 +366,11 @@ function plotMeasurement(number, csvText) {
         color: "red",
         dash: "dash"
       }
-    };
+    });
 
-    const tracePhiFit = {
-      x: freqaxis,
-      y: phi_fit,
+    traces.push({
+      x: processed.freqaxis,
+      y: processed.phi_fit,
       name: "phase fit",
       type: "scatter",
       mode: "lines",
@@ -491,30 +379,33 @@ function plotMeasurement(number, csvText) {
         color: "blue",
         dash: "dash"
       }
-    };
-
-    traces.push(traceZFit);
-    traces.push(tracePhiFit);
+    });
   }
 
   const layout = {
-    title: config.showFit
-      ? "Impedance and phase over frequency with quadratic fit"
-      : "Impedance and phase over frequency",
+    title: config.applyCorrection
+      ? "Impedance and phase over frequency with fit and correction"
+      : config.showFit
+        ? "Impedance and phase over frequency with fit"
+        : "Impedance and phase over frequency",
+
     font: {
       family: "Times New Roman, Times, serif",
       size: 14,
       color: "#000"
     },
+
     xaxis: {
       title: "frequency"
     },
+
     yaxis: {
       title: "Z",
       side: "left",
       titlefont: { color: "red" },
       tickfont: { color: "red" }
     },
+
     yaxis2: {
       title: "phase",
       overlaying: "y",
@@ -522,12 +413,14 @@ function plotMeasurement(number, csvText) {
       titlefont: { color: "blue" },
       tickfont: { color: "blue" }
     },
+
     legend: {
       orientation: "h",
       x: 0.5,
       xanchor: "center",
       y: -0.25
     },
+
     margin: {
       l: 70,
       r: 70,
@@ -542,7 +435,8 @@ function plotMeasurement(number, csvText) {
 function loadMeasurement(number) {
   const config = measurementConfig[number];
 
-  document.getElementById(`resistor-table-${number}`).innerHTML = createResistorTable(number);
+  document.getElementById(`resistor-table-${number}`).innerHTML =
+    createResistorTable(number);
 
   fetch(config.csv)
     .then(response => response.text())
@@ -553,6 +447,7 @@ function loadMeasurement(number) {
     .catch(error => {
       document.getElementById(`csv-output-${number}`).value =
         "CSV file could not be loaded.";
+
       document.getElementById(`plot-${number}`).innerHTML =
         "<p class='note'>Plot could not be generated because the CSV file could not be loaded.</p>";
     });
@@ -560,7 +455,8 @@ function loadMeasurement(number) {
   fetch(config.py)
     .then(response => response.text())
     .then(text => {
-      document.getElementById(`python-script-output-${number}`).textContent = text;
+      document.getElementById(`python-script-output-${number}`).textContent =
+        text;
     })
     .catch(error => {
       document.getElementById(`python-script-output-${number}`).textContent =
